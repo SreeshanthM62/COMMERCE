@@ -111,7 +111,7 @@ const Footer = () => {
                         </p>
 
                         <p className="text-[15px] font-medium">
-                            MUDUMALA SREESHANTH
+                           
                         </p>
                     </div>
 
@@ -126,7 +126,7 @@ const Footer = () => {
                             href="mailto:sreeshanth252525@gmail.com"
                             className="text-[15px] hover:text-[#FF69B4] transition break-all"
                         >
-                            sreeshanth252525@gmail.com
+                        
                         </a>
                     </div>
 
@@ -167,7 +167,7 @@ const Footer = () => {
 
                     <p className="text-center">
                         Legal Name: <span className="font-medium text-gray-800">
-                            MUDUMALA SREESHANTH
+                            
                         </span>
                     </p>
 

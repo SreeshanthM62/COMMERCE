@@ -86,13 +86,7 @@ const TermsAndConditions = () => {
             For questions regarding these Terms & Conditions, contact:
           </p>
 
-          <p className="mt-3 text-gray-600">
-            <span className="font-medium text-gray-900">
-              MUDUMALA SREESHANTH
-            </span>
-            <br />
-            sreeshanth252525@gmail.com
-          </p>
+          
         </section>
 
       </main>

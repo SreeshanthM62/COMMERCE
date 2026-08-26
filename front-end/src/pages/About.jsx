@@ -76,7 +76,7 @@ const About = () => {
                   Legal / Owner Name
                 </p>
                 <p className="font-medium text-gray-900">
-                  MUDUMALA SREESHANTH
+                  
                 </p>
               </div>
 
@@ -84,12 +84,7 @@ const About = () => {
                 <p className="text-sm text-gray-500 mb-1">
                   Email
                 </p>
-                <a
-                  href="mailto:sreeshanth252525@gmail.com"
-                  className="font-medium text-pink-600 hover:text-pink-700"
-                >
-                  sreeshanth252525@gmail.com
-                </a>
+                
               </div>
             </div>
           </div>

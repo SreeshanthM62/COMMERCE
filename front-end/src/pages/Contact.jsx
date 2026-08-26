@@ -36,13 +36,6 @@ const Contact = () => {
             <h3 className="font-semibold text-lg mt-5">
               Email
             </h3>
-
-            <a
-              href="mailto:sreeshanth252525@gmail.com"
-              className="text-sm text-gray-600 mt-2 block hover:text-pink-600"
-            >
-              sreeshanth252525@gmail.com
-            </a>
           </div>
 
           {/* Phone */}
@@ -56,7 +49,6 @@ const Contact = () => {
             </h3>
 
             <p className="text-sm text-gray-600 mt-2">
-              7993079650
             </p>
           </div>
 
@@ -90,14 +82,14 @@ const Contact = () => {
               <span className="font-medium text-gray-900">
                 Legal / Owner Name:
               </span>{" "}
-              MUDUMALA SREESHANTH
+              
             </p>
 
             <p>
               <span className="font-medium text-gray-900">
                 Email:
               </span>{" "}
-              sreeshanth252525@gmail.com
+              
             </p>
           </div>
         </div>

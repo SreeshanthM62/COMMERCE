@@ -75,12 +75,7 @@ const Refund = () => {
             For cancellation, return, or refund requests, contact:
           </p>
 
-          <a
-            href="mailto:sreeshanth252525@gmail.com"
-            className="inline-block mt-2 text-pink-600"
-          >
-            sreeshanth252525@gmail.com
-          </a>
+          
         </section>
 
       </main>
