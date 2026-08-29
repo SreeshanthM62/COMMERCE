@@ -10,7 +10,7 @@ import personas from "../config/personas.js";
 
 // await connectDB();
 
-const MONGODB_URI = "mongodb+srv://sreeshanth_m:mongodb6@website-cluster.cdgpeor.mongodb.net/commerce?appName=website-cluster"
+
 
 async function seedUsers(){
 
