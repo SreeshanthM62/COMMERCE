@@ -17,7 +17,7 @@ const ShopContextProvider = (props) => {
     const [search, setSearch] = useState("")
     const [resultProducts, setResultProducts] = useState([])
     const [showSearch, setShowSearch] = useState(false)
-    const [cartItems, setCartItems] = useState({})
+    const [cartItems, setCartItems] = useState({}) 
     const [token, setToken] = useState("")
     const [products, setProducts] = useState([])
     const [wishlist, setWishlist] = useState([])

@@ -166,147 +166,105 @@ const placeOrderCashFreePayment = async (req, res) => {
 };
 
 const verifyCashFreePayment = async (req, res) => {
-
     try {
-
-        console.log("AUTH HEADER:", req.headers.authorization);
-
 
         const userId = req.user.id;
         const { orderId } = req.body;
-        console.log(userId)
 
         if (!orderId) {
-            return res.status(400).json({ message: "Order ID is Required" })
+            return res.status(400).json({
+                success: false,
+                message: "Order ID is required"
+            });
         }
 
+        // STEP 1: Find the order belonging to this user
+        const newOrder = await orderModel.findOne({
+            orderId,
+            userId
+        });
 
+        if (!newOrder) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found"
+            });
+        }
 
-        console.log(`Verifying payment for order : ${orderId}`)
+        // STEP 2: Check database BEFORE contacting Cashfree
+        if (
+            newOrder.payment === true ||
+            newOrder.status === "PAID"
+        ) {
+            console.log("Order already paid:", orderId);
 
-        // Get order details from Cashfree using SDK
-        const cashfreeResponse = await cashfree.PGFetchOrder(orderId)
-        console.log("Cashfree order details : ", cashfreeResponse)
-        console.log(cashfreeResponse.data)
-
-
-        const orderStatus = cashfreeResponse.data.order_status;
-        const paymentDetails = cashfreeResponse.data.payment_details || {};
-        console.log("Order Status: ", orderStatus)
-        console.log(paymentDetails)
-
-        const newOrder = await orderModel.findOne({ orderId })
-
-        // Idempotency guard
-        if (newOrder.payment === true) {
             return res.json({
                 success: true,
-                message: "Order already verified",
+                verified: true,
+                status: "PAID",
                 order: newOrder
             });
         }
 
-        // const userId = newOrder.userId;
+        // STEP 3: Only verify with Cashfree if not already paid
+        const cashfreeResponse =
+            await cashfree.PGFetchOrder(orderId);
 
+        const orderStatus =
+            cashfreeResponse.data.order_status;
 
-        if (newOrder) {
-            console.log(`Updating Order ${orderId} from status: ${newOrder.status} to: ${orderStatus}`);
+        console.log("Cashfree status:", orderStatus);
 
+        // STEP 4: Process the actual gateway status
+        if (orderStatus === "PAID") {
 
-            switch (orderStatus) {
-                case 'PAID':
-                    newOrder.status = 'PAID';
-                    newOrder.payment = true;
-                    await userModel.findByIdAndUpdate(userId, { cartData: {} })
-                    console.log(`Payment verified as successful for order ${orderId}`);
-                    break;
-
-                case 'EXPIRED':
-                    newOrder.status = 'CANCELLED';
-                    console.log(`Payment expired for order ${orderId}`);
-                    break;
-
-                case 'FAILED':
-                    newOrder.status = 'FAILED';
-                    console.log(`Payment failed for order ${orderId}`);
-                    break;
-
-                case 'ACTIVE':
-                    newOrder.status = 'PENDING';
-                    break;
-
-                case 'PENDING':
-                    newOrder.status = 'PENDING';
-                    console.log(`Payment still pending for order ${orderId}`);
-                    break;
-
-                default:
-                    console.log("Unhandled status:", orderStatus);
-                    newOrder.status = 'PENDING';
-
-
-
-            }
+            newOrder.status = "PAID";
+            newOrder.payment = true;
 
             await newOrder.save();
-            console.log(`Order ${orderId} updated successfully`);
 
-            res.json({
+            await userModel.findByIdAndUpdate(
+                userId,
+                { cartData: {} }
+            );
+
+            return res.json({
                 success: true,
-                orderStatus: orderStatus,
-                status: newOrder.status,
-                paymentDetails: paymentDetails,
-                order: {
-                    id: newOrder._id,
-                    address: newOrder.address,
-                    firstName: newOrder.address.firstName,
-                    lastName: newOrder.address.lastName,
-                    phone: newOrder.address.phone,
-                    email: newOrder.address.email,
-                    status: newOrder.status,
-                    orderId: newOrder.orderId,
-                    items: newOrder.items,
-                    amount: newOrder.amount,
-                    paymentMethod: newOrder.paymentMethod,
-
-                }
-
-            })
-
-        } else {
-            console.error(`Order not found for orderId: ${orderId}`);
-            res.status(404).json({
-                success: false,
-                message: 'Order not found',
-                orderStatus: orderStatus
+                verified: true,
+                status: "PAID",
+                order: newOrder
             });
         }
 
+        if (
+            orderStatus === "ACTIVE" ||
+            orderStatus === "PENDING"
+        ) {
+            return res.status(202).json({
+                success: false,
+                pending: true,
+                message: "Payment is still being confirmed"
+            });
+        }
 
+        return res.json({
+            success: false,
+            verified: false,
+            status: orderStatus,
+            message: "Payment was not successful"
+        });
 
     } catch (error) {
 
-        console.error('Payment verification error:', error);
+        console.error("Payment verification error:", error);
 
-        // Log detailed error information
-        if (error.response) {
-            console.error('Cashfree API Error Response:', {
-                status: error.response.status,
-                statusText: error.response.statusText,
-                data: error.response.data
-            });
-        }
-
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
-            message: 'Failed to verify payment',
-            error: error.message,
-            details: error.response?.data || 'No additional details available'
+            message: "Unable to verify payment",
+            error: error.message
         });
-
     }
-
-}
+};
 
 //Webhook
 

@@ -68,11 +68,21 @@ if (!token) {
                 <PaymentFailed/>
             }
 
-        } catch {
-            setError('Failed to verify payment');
-        } finally {
-            setLoading(false);
-        }
+        } catch (error) {
+
+    console.error(
+        "Payment Verification Error:",
+        error.response?.status,
+        error.response?.data || error.message
+    );
+
+    setError(
+        "We received your payment response, but could not confirm the order right now. Please check My Orders before attempting another payment."
+    );
+
+} finally {
+    setLoading(false);
+}
     };
 
     if (loading) {
